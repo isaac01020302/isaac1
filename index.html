@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Isaac Music Brasil</title>
+
+<style>
+
+body{
+margin:0;
+font-family:Arial;
+background:#0b0b0b;
+color:white;
+text-align:center;
+}
+
+/* LOGIN */
+
+#login{
+position:fixed;
+width:100%;
+height:100%;
+display:flex;
+justify-content:center;
+align-items:center;
+background:linear-gradient(135deg,#000,#600000,#ff0000);
+}
+
+.loginBox{
+background:black;
+padding:30px;
+border-radius:15px;
+width:260px;
+box-shadow:0 0 30px red;
+}
+
+input{
+width:90%;
+padding:10px;
+margin:6px;
+border:none;
+border-radius:8px;
+}
+
+button{
+background:red;
+border:none;
+color:white;
+padding:10px;
+border-radius:8px;
+margin:4px;
+}
+
+/* APP */
+
+#app{
+display:none;
+}
+
+/* CONTROLES */
+
+.controles{
+margin-top:10px;
+}
+
+/* VIDEO */
+
+video{
+width:95%;
+border-radius:10px;
+border:2px solid red;
+margin-top:10px;
+}
+
+/* FEED */
+
+.feed{
+padding:10px;
+}
+
+/* MUSICA */
+
+.lista{
+height:35vh;
+overflow:auto;
+padding:10px;
+}
+
+.musica{
+background:#1c1c1c;
+padding:10px;
+margin-bottom:10px;
+border-radius:10px;
+display:flex;
+align-items:center;
+gap:10px;
+}
+
+.capa{
+width:50px;
+height:50px;
+border-radius:8px;
+}
+
+.credito{
+position:fixed;
+bottom:5px;
+right:10px;
+font-size:12px;
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- LOGIN -->
+
+<div id="login">
+
+<div class="loginBox">
+
+<h2>Login</h2>
+
+<input id="usuario" placeholder="Usuário">
+<input id="senha" type="password" placeholder="Senha">
+
+<button onclick="entrar()">Entrar</button>
+
+</div>
+
+</div>
+
+<!-- APP -->
+
+<div id="app">
+
+<!-- VIDEO -->
+
+<video id="videoPlayer" controls></video>
+
+<div class="controles">
+
+<input type="file" id="arquivoVideo" accept="video/*">
+<br>
+<button onclick="carregarVideo()">Adicionar Vídeo</button>
+
+</div>
+
+<div class="controles">
+
+<input type="file" id="arquivoMusica" accept="audio/*">
+<br>
+<button onclick="carregarMusica()">Escolher Música</button>
+
+</div>
+
+<div class="controles">
+
+<input id="pesquisa" placeholder="Buscar música brasileira">
+<button onclick="buscarMusica()">Buscar</button>
+
+</div>
+
+<div class="controles">
+
+<button onclick="topBrasil()">🔥 Top músicas do Brasil</button>
+
+</div>
+
+<div class="lista" id="lista"></div>
+
+</div>
+
+<div class="credito">
+desenvolvido pelo isaactoin.com
+</div>
+
+<audio id="audio"></audio>
+
+<script>
+
+let musicas=[]
+
+function entrar(){
+
+if(usuario.value==="isaac" && senha.value==="10"){
+
+login.style.display="none"
+app.style.display="block"
+
+}else{
+
+alert("Login errado")
+
+}
+
+}
+
+/* VIDEO */
+
+function carregarVideo(){
+
+let arq=document.getElementById("arquivoVideo").files[0]
+
+if(!arq) return
+
+let url=URL.createObjectURL(arq)
+
+videoPlayer.src=url
+
+}
+
+/* MUSICA LOCAL */
+
+function carregarMusica(){
+
+let arq=document.getElementById("arquivoMusica").files[0]
+
+if(!arq) return
+
+let url=URL.createObjectURL(arq)
+
+audio.src=url
+audio.play()
+
+}
+
+/* BUSCAR MUSICA */
+
+async function buscarMusica(){
+
+let nome=pesquisa.value
+
+if(!nome) return
+
+let r=await fetch("https://itunes.apple.com/search?term="+nome+"&country=BR&limit=20")
+
+let d=await r.json()
+
+musicas=[]
+
+d.results.forEach(m=>{
+
+musicas.push({
+nome:m.trackName+" - "+m.artistName,
+url:m.previewUrl,
+capa:m.artworkUrl100
+})
+
+})
+
+mostrarLista()
+
+}
+
+/* TOP BRASIL */
+
+async function topBrasil(){
+
+let r=await fetch("https://itunes.apple.com/search?term=brasil&country=BR&limit=20")
+
+let d=await r.json()
+
+musicas=[]
+
+d.results.forEach(m=>{
+
+musicas.push({
+nome:m.trackName+" - "+m.artistName,
+url:m.previewUrl,
+capa:m.artworkUrl100
+})
+
+})
+
+mostrarLista()
+
+}
+
+function mostrarLista(){
+
+let html=""
+
+musicas.forEach((m,i)=>{
+
+html+=`
+
+<div class="musica">
+
+<img class="capa" src="${m.capa}">
+
+<div style="flex:1">${m.nome}</div>
+
+<button onclick="tocar(${i})">▶</button>
+
+</div>
+
+`
+
+})
+
+lista.innerHTML=html
+
+}
+
+function tocar(i){
+
+let m=musicas[i]
+
+audio.src=m.url
+audio.play()
+
+}
+
+</script>
+
+</body>
+</html>
